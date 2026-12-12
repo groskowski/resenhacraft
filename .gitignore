@@ -1,0 +1,7 @@
+# Only the public static site lives here (mirrored by publish-github.ps1)
+*.bak*
+*.py
+*.ps1
+*.log
+__pycache__/
+SCHEMA.md
