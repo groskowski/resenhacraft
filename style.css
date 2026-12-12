@@ -425,3 +425,29 @@ details.curious { margin-top: 12px; border-top: 2px dashed #3a3d45; padding-top:
 .funaward .icon { font-size: 1.8rem; line-height: 1; }
 .funaward .t { font-family: var(--mono); color: var(--gold); font-size: .85rem; }
 .funaward .who { margin-top: 4px; }
+
+/* riqueza visual */
+.wbars { display: grid; gap: 8px; margin-top: 10px; }
+.wrow, .wbrow { display: grid; grid-template-columns: minmax(90px, 160px) 1fr auto; gap: 10px; align-items: center; min-width: 0; }
+.wbrow { grid-template-columns: minmax(90px, 160px) 1fr; align-items: start; padding: 6px 0; border-bottom: 1px solid #0006; }
+.wname { min-width: 0; overflow: hidden; }
+.wtrack { height: 22px; background: #15171b; border: 2px solid #000; min-width: 0; }
+.wfill { height: 100%; display: flex; overflow: hidden; }
+.wfill span { height: 100%; }
+.wval { font-family: var(--mono); font-weight: 700; text-align: right; min-width: 3.5em; }
+.w-none { background: #6b7280; }
+.wnone .wname { color: var(--muted); font-style: italic; }
+.wbicons { display: flex; flex-wrap: wrap; gap: 2px; min-width: 0; }
+.wbicons img { width: 24px; height: 24px; image-rendering: pixelated; }
+.wlines-wrap { width: 100%; overflow: hidden; }
+.wlines { width: 100%; max-width: 760px; height: auto; display: block; }
+.wlines text { fill: var(--muted); font-size: 11px; font-family: var(--mono); }
+.wlines line.grid { stroke: #ffffff18; }
+.legend i[style] { display: inline-block; width: 12px; height: 12px; margin-right: 4px; border: 1px solid #000; vertical-align: -1px; }
+@media (max-width: 520px) {
+  .wrow { grid-template-columns: 1fr auto; grid-template-areas: "n v" "t t"; gap: 2px 8px; }
+  .wrow .wname { grid-area: n; white-space: nowrap; } .wrow .wval { grid-area: v; } .wrow .wtrack { grid-area: t; }
+  .wlines text { font-size: 17px; }
+  .wbrow { grid-template-columns: 1fr; }
+  .wbicons img { width: 20px; height: 20px; }
+}

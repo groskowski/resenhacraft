@@ -277,6 +277,15 @@
     unattributed: "não atribuído",
     unattributed_note: "Coisas que não dá para dizer de quem são.",
     wealth_ranking: "Ranking de riqueza",
+    wealth_compare: "Quem tem mais?",
+    wealth_points_note: "Todas as barras usam a mesma régua, em pontos de ferro (aproximados).",
+    unattributed_cap: "Sem dono",
+    wealth_blocks: "💎 Se fosse tudo em blocos de diamante",
+    wealth_blocks_note: "Cada bloco de diamante vale 72 pontos. Quem tem pouco aparece em blocos de ouro ou de ferro.",
+    blk_count: "≈ {n} blocos de {kind}",
+    blk_count_one: "≈ 1 bloco de {kind}",
+    blk_diamond: "diamante", blk_gold: "ouro", blk_iron: "ferro",
+    wealth_history: "📈 Dia a dia",
     wealth_none: "Ninguém tem riqueza registrada ainda.",
     th_total: "Total",
     th_composition: "Composição",
@@ -1137,17 +1146,77 @@
     h += '<div class="grid tiles"><div class="tile"><div class="v">' + approx(W.server_total) + '</div><div class="k">' + esc(T.server_total) + " · " + esc(wUnit()) + "</div></div>" +
       '<div class="tile"><div class="v">' + approx(W.unattributed) + (isNum(W.unattributed_pct) ? ' <span class="small">(' + fmt(W.unattributed_pct, 0) + "%)</span>" : "") +
       '</div><div class="k">' + esc(T.unattributed) + '</div><div class="k small">' + esc(T.unattributed_note) + "</div></div></div>";
-    var rows = arr(W.players).filter(function (r) { return r && r.player !== undefined; });
-    h += '<section class="panel"><h3 class="pixel">' + esc(T.wealth_ranking) + "</h3>";
-    if (!rows.length) return h + empty(T.wealth_none) + "</section>";
-    h += wealthLegend();
+    var rows = arr(W.players).filter(function (r) { return r && r.player !== undefined && isNum(r.total); });
+    if (!rows.length) return h + '<section class="panel">' + empty(T.wealth_none) + "</section>";
+    h += '<section class="panel"><h3 class="pixel">' + esc(T.wealth_compare) + "</h3>" + wealthLegend() + wealthBars(rows, W) + "</section>";
+    h += '<section class="panel"><h3 class="pixel">' + esc(T.wealth_blocks) + '</h3><p class="small muted">' + esc(T.wealth_blocks_note) + "</p>" + wealthBlocks(rows) + "</section>";
+    var hist = arr(W.history);
+    if (hist.length >= 3) h += '<section class="panel"><h3 class="pixel">' + esc(T.wealth_history) + "</h3>" + wealthLines(rows, hist) + "</section>";
+    h += '<section class="panel"><details><summary>' + esc(T.see_more) + " · " + esc(T.wealth_ranking) + "</summary>";
     h += '<div class="table-wrap"><table class="wealth"><thead><tr><th>#</th><th>' + esc(T.th_player) + '</th><th class="num">' + esc(T.th_total) + "</th><th>" + esc(T.th_composition) +
       "</th><th>" + esc(T.th_valuables) + '</th><th class="num">' + esc(T.th_growth) + "</th></tr></thead><tbody>";
     rows.forEach(function (r) {
       h += '<tr class="top' + esc(r.rank) + '"><td class="rankcell">' + medal(r.rank) + "</td><td>" + pname(r.player) + '</td><td class="num"><b>' + approx(r.total) + "</b></td>" +
         '<td class="wbar">' + wealthBar(r) + "</td><td>" + valuableChips(r.valuables) + '</td><td class="num">' + growthHtml(r.growth) + "</td></tr>";
     });
-    return h + "</tbody></table></div></section>";
+    return h + "</tbody></table></div></details></section>";
+  }
+  var WCOLORS = ["#4fd1c5", "#f6ad55", "#b794f4", "#68d391", "#fc8181", "#63b3ed", "#f6e05e", "#ed64a6", "#a0aec0", "#9ae6b4"];
+  // barras horizontais na mesma escala (linear): dá para ver o tamanho da diferença
+  function wealthBars(rows, W) {
+    var max = Math.max.apply(null, rows.map(function (r) { return r.total; }).concat([isNum(W.unattributed) ? W.unattributed : 0, 1]));
+    var h = '<div class="wbars">';
+    rows.forEach(function (r) {
+      var w = 100 * r.total / max, seg = "";
+      [["carried_pct", "gold"], ["stored_pct", "blue"], ["built_pct", "grass"]].forEach(function (x) {
+        if (isNum(r[x[0]]) && r[x[0]] > 0) seg += '<span class="w-' + x[1] + '" style="width:' + r[x[0]] + '%"></span>';
+      });
+      h += '<div class="wrow"><div class="wname">' + medal(r.rank) + " " + pname(r.player) + '</div><div class="wtrack"><div class="wfill" style="width:' + Math.max(w, .6).toFixed(2) + '%">' + seg +
+        '</div></div><div class="wval">' + fmt(r.total, 0) + "</div></div>";
+    });
+    if (isNum(W.unattributed) && W.unattributed > 0) {
+      h += '<div class="wrow wnone"><div class="wname">' + esc(T.unattributed_cap) + '</div><div class="wtrack"><div class="wfill" style="width:' + (100 * W.unattributed / max).toFixed(2) +
+        '%"><span class="w-none" style="width:100%"></span></div></div><div class="wval">' + fmt(W.unattributed, 0) + "</div></div>";
+    }
+    return h + '</div><p class="small muted">' + esc(T.wealth_points_note) + "</p>";
+  }
+  // "Se fosse tudo em blocos de diamante": 1 bloco = 72 pontos (9 diamantes); totais pequenos em ouro/ferro
+  function wealthBlocks(rows) {
+    var h = '<div class="wblocks">';
+    rows.forEach(function (r) {
+      var kind = r.total >= 72 ? ["diamond_block", 72, T.blk_diamond] : r.total >= 13.5 ? ["gold_block", 13.5, T.blk_gold] : ["iron_block", 9, T.blk_iron];
+      var n = r.total / kind[1], full = Math.floor(n), part = n - full, icons = "";
+      for (var i = 0; i < full; i++) icons += '<img src="icons/' + kind[0] + '.png" alt="" loading="lazy">';
+      if (part >= 0.1 || full === 0) icons += '<img class="part" src="icons/' + kind[0] + '.png" alt="" loading="lazy" style="opacity:' + Math.max(.25, part).toFixed(2) + '">';
+      var cnt = full + (part >= 0.5 ? 1 : 0);
+      h += '<div class="wbrow"><div class="wname">' + pname(r.player) + '<div class="small muted">' + tr(Math.max(cnt, 1) === 1 ? T.blk_count_one : T.blk_count, { n: fmt(Math.max(cnt, 1), 0), kind: kind[2] }) + '</div></div><div class="wbicons" title="' +
+        esc(tr(T.blk_count, { n: fmt(n, 1), kind: kind[2] })) + '">' + icons + "</div></div>";
+    });
+    return h + "</div>";
+  }
+  // linhas: riqueza de cada jogador por dia
+  function wealthLines(rows, hist) {
+    var W0 = 640, H0 = 240, L = 62, R = 12, Tp = 12, B = 30;
+    var players = rows.map(function (r) { return r.player; });
+    var max = 1;
+    hist.forEach(function (d) { players.forEach(function (p) { var v = obj(d.totals)[p]; if (isNum(v) && v > max) max = v; }); });
+    var step = Math.pow(10, Math.floor(Math.log10(max))), top = Math.ceil(max / step) * step;
+    var x = function (i) { return L + (W0 - L - R) * (hist.length === 1 ? 0 : i / (hist.length - 1)); };
+    var y = function (v) { return Tp + (H0 - Tp - B) * (1 - v / top); };
+    var svg = '<svg class="wlines" viewBox="0 0 ' + W0 + " " + H0 + '" role="img" aria-label="' + esc(T.wealth_history) + '">';
+    for (var g = 0; g <= 4; g++) {
+      var gv = top * g / 4;
+      svg += '<line x1="' + L + '" x2="' + (W0 - R) + '" y1="' + y(gv) + '" y2="' + y(gv) + '" class="grid"/><text x="' + (L - 6) + '" y="' + (y(gv) + 4) + '" text-anchor="end">' + esc(fmt(gv, 0)) + "</text>";
+    }
+    hist.forEach(function (d, i) { svg += '<text x="' + x(i) + '" y="' + (H0 - 8) + '" text-anchor="' + (i === hist.length - 1 ? "end" : i === 0 ? "start" : "middle") + '">' + esc(fmtDate(d.date, true).slice(0, 5)) + "</text>"; });
+    var legend = '<div class="legend">';
+    players.forEach(function (p, k) {
+      var c = WCOLORS[k % WCOLORS.length], pts = [];
+      hist.forEach(function (d, i) { var v = obj(d.totals)[p]; if (isNum(v)) pts.push(x(i).toFixed(1) + "," + y(v).toFixed(1)); });
+      svg += '<polyline points="' + pts.join(" ") + '" fill="none" stroke="' + c + '" stroke-width="3" stroke-linejoin="round"><title>' + esc(shortName(p)) + "</title></polyline>";
+      legend += '<span><i style="background:' + c + '"></i>' + esc(shortName(p)) + "</span>";
+    });
+    return '<div class="wlines-wrap">' + svg + "</svg></div>" + legend + "</div>";
   }
   function playerWealth(p) {
     var w = p.wealth && typeof p.wealth === "object" ? p.wealth : null;
