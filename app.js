@@ -166,7 +166,7 @@
     server_title: "Estatísticas do servidor",
     totals: {
       players: ["👥", "jogadores"], active_hours: ["⏱", "horas ativas"], blocks_mined: ["⛏", "blocos minerados"], blocks_placed: ["🧱", "blocos colocados"],
-      mob_kills: ["🗡", "mobs derrotados"], deaths: ["💀", "mortes"], pvp_kills: ["⚔", "abates PvP"], distance: ["🧭", "blocos percorridos"], explosions: ["💥", "explosões"]
+      mob_kills: ["🗡", "mobs derrotados"], deaths: ["💀", "mortes"], pvp_kills: ["⚔", "abates PvP"], distance: ["🚶", "blocos percorridos"], chunks_explored: ["🧭", "chunks explorados"], explosions: ["💥", "explosões"]
     },
     mob_danger: "☠ Mobs mais perigosos",
     mob_danger_note: "Quantas vezes cada mob derrotou alguém.",
@@ -332,12 +332,12 @@
     // principais (sempre visíveis) e o resto em "Ver mais"
     ptotals: [
       ["blocks_mined", "Blocos minerados"], ["blocks_placed", "Blocos colocados"], ["mob_kills", "Mobs derrotados"], ["diamonds", "Diamantes"],
-      ["deaths", "Mortes"], ["distance", "Blocos andados"], ["item_types", "Itens diferentes"], ["longest_life_h", "Vida mais longa (h)"]
+      ["deaths", "Mortes"], ["areas_explored", "Chunks explorados"], ["item_types", "Itens diferentes"], ["longest_life_h", "Vida mais longa (h)"]
     ],
     ptotals_more: [
       ["net_placed", "Blocos que ficaram construídos"], ["ore_value", "Pontos de minério"], ["deep_blocks", "Blocos minerados bem fundo"],
       ["hunter_points", "Pontos de caçador"], ["species", "Tipos de mob derrotados"], ["pvp_kills", "Vitórias no PvP"], ["pvp_deaths", "Derrotas no PvP"],
-      ["areas_explored", "Áreas exploradas"], ["top_speed", "Velocidade máxima (m/s)"], ["block_types_placed", "Tipos de bloco usados"]
+      ["distance", "Blocos andados"], ["top_speed", "Velocidade máxima (m/s)"], ["block_types_placed", "Tipos de bloco usados"]
     ],
     no_mining: "Ainda não minerou o bastante para ganhar estrelas.",
     stars_label: "{n} de 5 estrelas",
